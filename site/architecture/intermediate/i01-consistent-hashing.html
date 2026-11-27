@@ -37,10 +37,10 @@
 <nav id="toc" class="toc library-nav" aria-labelledby="toc-title">
 <p id="toc-title" class="toc-title">Architecture topics</p>
 <label class="topic-filter-label" for="topic-filter">Find a topic</label>
-<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter 300 topics" autocomplete="off">
+<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter 301 topics" autocomplete="off">
 <a class="library-overview" href="../index.html">Architecture overview</a>
 <div id="topic-tree">
-<details class="topic-tier"><summary>Basic <span>100</span></summary>
+<details class="topic-tier"><summary>Basic <span>101</span></summary>
 <details class="topic-category"><summary>Foundations <span>12</span></summary>
 <a href="../basic/b01-what-is-system-design-a-roadmap-for-engineers.html" data-topic-link><span>B01</span> What Is System Design? A Roadmap for Engineers</a>
 <a href="../basic/b02-functional-vs-non-functional-requirements.html" data-topic-link><span>B02</span> Functional vs Non-Functional Requirements</a>
@@ -49,7 +49,7 @@
 <a href="../basic/b05-layered-n-tier-architecture.html" data-topic-link><span>B05</span> Layered (N-Tier) Architecture</a>
 <a href="../basic/b06-latency-vs-throughput-vs-bandwidth.html" data-topic-link><span>B06</span> Latency vs Throughput vs Bandwidth</a>
 <a href="../basic/b07-vertical-vs-horizontal-scaling.html" data-topic-link><span>B07</span> Vertical vs Horizontal Scaling</a>
-<a href="../basic/b08-availability-and-the-nines.html" data-topic-link><span>B08</span> Availability and the &quot;Nines&quot;</a>
+<a href="../basic/b08-availability-and-the-nines.html" data-topic-link><span>B08</span> Availability and the \&quot;Nines\</a>
 <a href="../basic/b09-reliability-vs-resilience-vs-fault-tolerance.html" data-topic-link><span>B09</span> Reliability vs Resilience vs Fault Tolerance</a>
 <a href="../basic/b10-back-of-the-envelope-estimation.html" data-topic-link><span>B10</span> Back-of-the-Envelope Estimation</a>
 <a href="../basic/b11-cap-theorem-in-plain-english.html" data-topic-link><span>B11</span> CAP Theorem in Plain English</a>
@@ -162,6 +162,9 @@
 </details>
 <details class="topic-category"><summary>Case studies <span>1</span></summary>
 <a href="../basic/b100-case-study-designing-a-url-shortener.html" data-topic-link><span>B100</span> Case Study: Designing a URL Shortener</a>
+</details>
+<details class="topic-category"><summary>Key generation <span>1</span></summary>
+<a href="../basic/b101-snowflake-id-generation.html" data-topic-link><span>B101</span> Snowflake ID Generation</a>
 </details>
 </details>
 <details class="topic-tier" open><summary>Intermediate <span>100</span></summary>
@@ -452,7 +455,7 @@
 <p>Apache Cassandra made the same placement operational. One token per node turned bootstrap and failure into a large sequential stream onto a single successor. Virtual nodes became the default because many small ranges are schedulable and because failure load fans out. The token map is gossiped metadata. Repair, streaming, and bootstrap assume the ring. Copy only the ring into a client and skip repair, and you have a cache partitioner. That is a valid product. It is not a source of truth. The placement function is the easy part; movement and repair are the system.</p>
 <h2 id="what-to-remember">What to remember</h2>
 <ul><li>Modulo hashing remaps almost every key on membership change; a ring remaps about <code>1/N</code>.</li><li>Virtual nodes exist to flatten load and spread failure, and their count is a capacity decision.</li><li>Replica walks must honor failure domains, not only clockwise order on the hash circle.</li><li>Version the token map and freeze the hash function; stale rings and divergent clients corrupt data.</li></ul>
-<nav class="article-pager" aria-label="Adjacent topics"><a href="../basic/b100-case-study-designing-a-url-shortener.html">← <span>Case Study: Designing a URL Shortener</span></a><a class="next" href="../intermediate/i02-quorum-reads-and-writes.html"><span>Quorum Reads and Writes</span> →</a></nav>
+<nav class="article-pager" aria-label="Adjacent topics"><a href="../basic/b101-snowflake-id-generation.html">← <span>Snowflake ID Generation</span></a><a class="next" href="../intermediate/i02-quorum-reads-and-writes.html"><span>Quorum Reads and Writes</span> →</a></nav>
       </article>
     </div>
   </main>

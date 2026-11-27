@@ -22,6 +22,8 @@ TIER_LABELS = {
     "intermediate": "Intermediate",
     "advanced": "Advanced",
 }
+EXTRAS_DIR = Path(__file__).resolve().parents[1] / "content" / "architecture"
+CORE_TOPIC_COUNT = 300
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, object], str]:
@@ -213,6 +215,34 @@ def load_topics(source: Path) -> list[dict[str, object]]:
     return topics
 
 
+def load_extra_topics(source: Path | None = None) -> list[dict[str, object]]:
+    root = source or EXTRAS_DIR
+    if not root.exists():
+        return []
+    topics: list[dict[str, object]] = []
+    for path in sorted(root.rglob("*.md")):
+        meta, body = parse_frontmatter(path)
+        if meta.get("status") and meta.get("status") != "published":
+            continue
+        if "slug" not in meta:
+            meta["slug"] = slugify(str(meta["title"]))
+        meta["body"] = body
+        meta["source"] = str(path)
+        topics.append(meta)
+    return topics
+
+
+def merge_topics(
+    core: list[dict[str, object]],
+    extras: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    extra_ids = {topic["id"] for topic in extras}
+    merged = [topic for topic in core if topic["id"] not in extra_ids]
+    merged.extend(extras)
+    merged.sort(key=lambda topic: (TIERS.index(str(topic["tier"])), int(topic["publishOrder"])))
+    return merged
+
+
 def social_links() -> str:
     return """
       <div class="social-links">
@@ -282,7 +312,7 @@ def library_nav(
         '<nav id="toc" class="toc library-nav" aria-labelledby="toc-title">',
         '<p id="toc-title" class="toc-title">Architecture topics</p>',
         '<label class="topic-filter-label" for="topic-filter">Find a topic</label>',
-        '<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter 300 topics" autocomplete="off">',
+        f'<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter {len(topics)} topics" autocomplete="off">',
         f'<a class="library-overview" href="{"../" if from_article else ""}index.html">Architecture overview</a>',
         '<div id="topic-tree">',
     ]
@@ -403,7 +433,7 @@ def overview_page(topics: list[dict[str, object]]) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Architect Design Patterns — Design Principles</title>
-  <meta name="description" content="Three hundred architecture and system design essays from basic through advanced.">
+  <meta name="description" content="{len(topics)} architecture and system design essays from basic through advanced.">
   <link rel="canonical" href="https://search4soumya.github.io/knowledge-portfolio/architecture/">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/styles.css">
@@ -417,7 +447,7 @@ def overview_page(topics: list[dict[str, object]]) -> str:
       <h1>Architect Design Patterns</h1>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="toc">Topics</button>
     </div>
-    <p class="deck">Three hundred essays, from shared vocabulary through distributed systems and planet-scale case studies. Choose a topic from the library.</p>
+    <p class="deck">{len(topics)} essays, from shared vocabulary through distributed systems and planet-scale case studies. Choose a topic from the library.</p>
     <div class="reader library-reader">
 {library_nav(topics, current_slug=None, from_article=False)}
       <div class="catalog-groups">
@@ -436,18 +466,20 @@ def architecture_table(topics: list[dict[str, object]]) -> str:
     lines = [
         "# Architecture topics",
         "",
-        "Complete index of the 300 architecture essays sourced from `Eidos-Design-Pattern/src/content/topics`.",
+        f"Complete index of the {len(topics)} architecture essays "
+        "sourced from `Eidos-Design-Pattern/src/content/topics` "
+        "plus local extras in `content/architecture/`.",
         "",
         "| # | ID | Tier | Category | Topic | Page |",
         "|---:|:---:|:---|:---|:---|:---|",
     ]
-    for topic in topics:
+    for index, topic in enumerate(topics, start=1):
         tier = str(topic["tier"])
         slug = str(topic["slug"])
         category = str(topic["category"]).replace("|", "\\|")
         title = str(topic["title"]).replace("|", "\\|")
         lines.append(
-            f'| {topic["publishOrder"]} | {topic["id"]} | {TIER_LABELS[tier]} | '
+            f'| {index} | {topic["id"]} | {TIER_LABELS[tier]} | '
             f'{category} | {title} | [Read](../site/architecture/{tier}/{slug}.html) |'
         )
     return "\n".join(lines) + "\n"
@@ -467,9 +499,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    topics = load_topics(args.source)
-    if len(topics) != 300:
-        raise SystemExit(f"Expected 300 published topics, found {len(topics)}")
+    core = load_topics(args.source)
+    if len(core) != CORE_TOPIC_COUNT:
+        raise SystemExit(
+            f"Expected {CORE_TOPIC_COUNT} published topics, found {len(core)}"
+        )
+    topics = merge_topics(core, load_extra_topics())
 
     args.output.mkdir(parents=True, exist_ok=True)
     for tier in TIERS:

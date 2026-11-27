@@ -37,10 +37,10 @@
 <nav id="toc" class="toc library-nav" aria-labelledby="toc-title">
 <p id="toc-title" class="toc-title">Architecture topics</p>
 <label class="topic-filter-label" for="topic-filter">Find a topic</label>
-<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter 300 topics" autocomplete="off">
+<input id="topic-filter" class="topic-filter" type="search" placeholder="Filter 301 topics" autocomplete="off">
 <a class="library-overview" href="../index.html">Architecture overview</a>
 <div id="topic-tree">
-<details class="topic-tier" open><summary>Basic <span>100</span></summary>
+<details class="topic-tier" open><summary>Basic <span>101</span></summary>
 <details class="topic-category"><summary>Foundations <span>12</span></summary>
 <a href="../basic/b01-what-is-system-design-a-roadmap-for-engineers.html" data-topic-link><span>B01</span> What Is System Design? A Roadmap for Engineers</a>
 <a href="../basic/b02-functional-vs-non-functional-requirements.html" data-topic-link><span>B02</span> Functional vs Non-Functional Requirements</a>
@@ -49,7 +49,7 @@
 <a href="../basic/b05-layered-n-tier-architecture.html" data-topic-link><span>B05</span> Layered (N-Tier) Architecture</a>
 <a href="../basic/b06-latency-vs-throughput-vs-bandwidth.html" data-topic-link><span>B06</span> Latency vs Throughput vs Bandwidth</a>
 <a href="../basic/b07-vertical-vs-horizontal-scaling.html" data-topic-link><span>B07</span> Vertical vs Horizontal Scaling</a>
-<a href="../basic/b08-availability-and-the-nines.html" data-topic-link><span>B08</span> Availability and the &quot;Nines&quot;</a>
+<a href="../basic/b08-availability-and-the-nines.html" data-topic-link><span>B08</span> Availability and the \&quot;Nines\</a>
 <a href="../basic/b09-reliability-vs-resilience-vs-fault-tolerance.html" data-topic-link><span>B09</span> Reliability vs Resilience vs Fault Tolerance</a>
 <a href="../basic/b10-back-of-the-envelope-estimation.html" data-topic-link><span>B10</span> Back-of-the-Envelope Estimation</a>
 <a href="../basic/b11-cap-theorem-in-plain-english.html" data-topic-link><span>B11</span> CAP Theorem in Plain English</a>
@@ -162,6 +162,9 @@
 </details>
 <details class="topic-category" open><summary>Case studies <span>1</span></summary>
 <a href="../basic/b100-case-study-designing-a-url-shortener.html" data-topic-link aria-current="page"><span>B100</span> Case Study: Designing a URL Shortener</a>
+</details>
+<details class="topic-category"><summary>Key generation <span>1</span></summary>
+<a href="../basic/b101-snowflake-id-generation.html" data-topic-link><span>B101</span> Snowflake ID Generation</a>
 </details>
 </details>
 <details class="topic-tier"><summary>Intermediate <span>100</span></summary>
@@ -464,7 +467,7 @@
 <p>When I build this, v1 is accounts, range-allocated codes, KV mapping, 302 plus a small edge cache, scan-before-redirect, click events on a queue, no 301, no counter in the GET. The billion-row work is partitioning and a cache sized for the head, not a cleverer hash.</p>
 <h2 id="what-to-remember">What to remember</h2>
 <ul><li>Write path: validate, allocate a base62 code from a leased range or accept an alias with compare-and-set, store the mapping; do not hash-and-chop as your primary key.</li><li>Read path: 302 by default so you can count, change, and revoke; 301 is cacheable in browsers you cannot purge.</li><li>Clicks and scans are asynchronous; a dead analytics pipeline must not take down redirects.</li><li>At a billion links the pain is hot keys, working set, allocator ranges, and abuse reputation, not running out of base62.</li></ul>
-<nav class="article-pager" aria-label="Adjacent topics"><a href="../basic/b99-cloud-basics-regions-availability-zones-and-failure-domains.html">← <span>Cloud Basics: Regions, Availability Zones, and Failure Domains</span></a><a class="next" href="../intermediate/i01-consistent-hashing.html"><span>Consistent Hashing</span> →</a></nav>
+<nav class="article-pager" aria-label="Adjacent topics"><a href="../basic/b99-cloud-basics-regions-availability-zones-and-failure-domains.html">← <span>Cloud Basics: Regions, Availability Zones, and Failure Domains</span></a><a class="next" href="../basic/b101-snowflake-id-generation.html"><span>Snowflake ID Generation</span> →</a></nav>
       </article>
     </div>
   </main>

@@ -17,7 +17,7 @@ The home page has ten topic cards:
 
 Each card opens a topic overview. Every subtopic is a separate HTML file and is linked from the left-hand navigation.
 
-The Architecture library contains 300 generated HTML essays sourced from the Eidos MDX collection: 100 Basic, 100 Intermediate, and 100 Advanced.
+The Architecture library contains 300 generated HTML essays sourced from the Eidos MDX collection: 100 Basic, 100 Intermediate, and 100 Advanced. Additional essays live in `content/architecture/` and are merged into the same library.
 
 The Business Domain Knowledge library uses the same left-hand topic panel as Architecture. It has four domains — Telecom, Healthcare, Insurance, and Finance — with eight individual HTML pages in each domain (32 essays). The editable source is `content/business-domain/`.
 
@@ -63,7 +63,11 @@ This rewrites `site/architecture/index.html` and all files under:
 - `site/architecture/intermediate/`
 - `site/architecture/advanced/`
 
-The generator includes only published MDX files and currently expects all 300 essays.
+The generator includes only published MDX files and currently expects all 300 Eidos essays, then merges local extras from `content/architecture/`. If that MDX tree is not on disk, apply extras onto the existing HTML instead:
+
+```powershell
+python scripts\apply_architecture_extras.py
+```
 
 ## Regenerate the Business Domain library
 
