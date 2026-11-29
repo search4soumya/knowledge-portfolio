@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Tree — Design Principles</title>
+  <meta name="description" content="Visualize a TMF product order as a hierarchy of items, actions, and relationships. Load sample JSON, paste an order, or import a file. No libraries required.">
+  <link rel="canonical" href="https://search4soumya.github.io/knowledge-portfolio/product-order-tree/">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tool-shell.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to order tree</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../images/portrait.jpg" alt="" width="36" height="36">
+        <span class="brand-name">Design Principles</span>
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="header-link" href="../index.html">Home</a>
+        <a class="header-link" href="../blueprint/">Blueprint Designer</a>
+        <a class="header-link" href="../whiteboard/">Whiteboard</a>
+        <a class="header-link" href="./" aria-current="page">Order Tree</a>
+        <a class="header-link" href="../mindmap/">Mind Map</a>
+        <a class="header-link" href="../about.html">About me</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="tool-shell">
+    <header class="topbar">
+      <div class="app-brand"><span class="brand-mark" aria-hidden="true"></span><span>Order Tree</span></div>
+      <div class="actions">
+        <button id="btnFit" type="button">Fit view</button>
+        <button id="btnZoomIn" type="button">+</button>
+        <button id="btnZoomOut" type="button">−</button>
+      </div>
+      <span class="sep"></span>
+      <div class="checks">
+        <label><input type="checkbox" id="chkItemRel" checked /> ProductOrderItem Relationship</label>
+        <label><input type="checkbox" id="chkProdRel" /> Product Relationship</label>
+        <label><input type="checkbox" id="chkActions" checked /> Action</label>
+        <label><input type="checkbox" id="chkRealItemId" /> Show POI Id</label>
+        <label><input type="checkbox" id="chkProductId" /> Show Product Id</label>
+      </div>
+      <div class="meta" id="meta">No order loaded</div>
+    </header>
+
+    <div class="workspace">
+      <aside class="json-panel">
+        <div class="panel-head">
+          <h2>Product order JSON</h2>
+          <div class="panel-actions">
+            <button class="primary" id="btnSample" type="button">Load sample</button>
+            <label class="file-btn">Import file<input id="fileInput" type="file" accept=".json,application/json" /></label>
+            <button id="btnPaste" type="button">Apply pasted JSON</button>
+            <button id="btnPretty" type="button">Expand all</button>
+            <button id="btnCollapse" type="button">Collapse all</button>
+            <button id="btnCopy" type="button">Copy JSON</button>
+          </div>
+          <div class="view-mode">
+            <label><input type="radio" name="jsonViewMode" id="jsonViewFull" value="full" checked /> Full view</label>
+            <label><input type="radio" name="jsonViewMode" id="jsonViewMinimal" value="minimal" /> Minimal view</label>
+          </div>
+          <textarea class="json-paste" id="jsonPaste" placeholder="Paste product order JSON here, then click Apply pasted JSON"></textarea>
+          <p class="hint">Click any value in the tree to edit it. Changes update the diagram when you leave the field.</p>
+          <div class="error" id="parseError"></div>
+        </div>
+        <div class="json-tree" id="jsonTree">No JSON loaded.</div>
+      </aside>
+
+      <div class="canvas-wrap">
+        <div class="canvas-legend">
+          <div class="title">Legend</div>
+          <div class="row"><span class="lg-box"></span> Product order item</div>
+          <div class="row"><span class="lg-line"></span> Parent / child hierarchy</div>
+          <div class="row"><span class="lg-dots"></span> Order item relationship</div>
+          <div class="row"><span class="lg-prod"></span> Product relationship</div>
+          <div class="row"><span class="lg-tag action"></span> Item action</div>
+          <div class="row"><span class="lg-tag classification"></span> Classification</div>
+          <div class="row"><span class="lg-tag type-group"></span> Type group</div>
+          <div class="row"><span class="lg-tag product-id"></span> Product id</div>
+          <div class="row"><span class="lg-bang">!</span> Related item missing</div>
+        </div>
+        <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="statusbar">Drag the canvas to pan · Wheel zooms · Click a node to inspect it · Edit JSON values in the left panel</div>
+      </div>
+
+      <aside class="details">
+        <h2>Selected item</h2>
+        <div id="detailsBody" class="empty">Click a node to inspect the product order item, its action, and relationships.</div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="relTooltip" class="rel-tooltip"></div>
+
+  <script src="js/sample-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
