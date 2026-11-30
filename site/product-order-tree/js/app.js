@@ -11,7 +11,12 @@
   const FOREST_GAP = 180;
   const TAG_FONT = "700 13px Segoe UI, Arial";
   const TAG_H = 20;
+  const TAG_MIN_W = 86;
+  const TAG_START_INSET = 10;
+  const TAG_TEXT_PAD = 18;
   const PAD = 90;
+  const TAG_EDGE_PAD = 40;
+  const EXPORT_PAD = 28;
   const REL_COLOR = "#c62828";
   const PROD_REL_COLOR = "#1565c0";
   const HIER_COLOR = "#2b2b2b";
@@ -57,6 +62,8 @@
     showRealItemId: false,
     showProductId: false,
     minimalJson: false,
+    jsonCollapsed: false,
+    detailsCollapsed: false,
   };
 
   const MINIMAL_KEYS = {
@@ -194,6 +201,27 @@
     return tags;
   }
 
+  function tagWidthFor(text) {
+    return Math.max(TAG_MIN_W, measure(text, TAG_FONT) + TAG_TEXT_PAD);
+  }
+
+  function widestTagWidth(node) {
+    const tags = tagSpecs(node);
+    if (!tags.length) return 0;
+    return tags.reduce((max, tag) => Math.max(max, tagWidthFor(tag.text)), 0);
+  }
+
+  function tagOverflow(node) {
+    const width = widestTagWidth(node);
+    return width ? width - TAG_START_INSET : 10;
+  }
+
+  function tagRightEdge(node) {
+    const tagW = widestTagWidth(node);
+    const nodeRight = node.x + node.w / 2;
+    return tagW ? nodeRight - TAG_START_INSET + tagW : nodeRight;
+  }
+
   function assignOiIndexes(nodes, prefix) {
     nodes.forEach((node, index) => {
       node.oiIndex = prefix ? prefix + "." + (index + 1) : String(index + 1);
@@ -268,15 +296,6 @@
   }
 
   function layout(model) {
-    function tagOverflow(node) {
-      const tags = tagSpecs(node);
-      if (!tags.length) return 10;
-      const widest = tags.reduce((max, tag) => {
-        return Math.max(max, measure(tag.text, TAG_FONT) + 18);
-      }, 86);
-      return Math.max(24, widest - 28);
-    }
-
     function measureSubtree(node) {
       if (!node.children.length) {
         node.subtreeW = node.w + tagOverflow(node);
@@ -314,10 +333,10 @@
       x += root.subtreeW + FOREST_GAP;
     }
     for (const node of model.nodes) {
-      maxRight = Math.max(maxRight, node.x + node.w / 2);
+      maxRight = Math.max(maxRight, tagRightEdge(node));
       maxBottom = Math.max(maxBottom, node.y + node.h);
     }
-    model.width = maxRight + PAD;
+    model.width = maxRight + PAD + TAG_EDGE_PAD;
     model.height = maxBottom + 230;
   }
 
@@ -712,8 +731,8 @@
       const tags = tagSpecs(node);
       let tagY = node.h - TAG_H + 2;
       tags.forEach((tag) => {
-        const tagW = Math.max(86, measure(tag.text, TAG_FONT) + 18);
-        const tx = node.w - 10;
+        const tagW = tagWidthFor(tag.text);
+        const tx = node.w - TAG_START_INSET;
         g.appendChild(
           el("path", {
             d: `M ${tx} ${tagY} L ${tx + tagW - 7} ${tagY} L ${tx + tagW} ${tagY + TAG_H / 2} L ${tx + tagW - 7} ${tagY + TAG_H} L ${tx} ${tagY + TAG_H} Z`,
@@ -821,6 +840,155 @@
     state.view.x = (width - contentW * k) / 2;
     state.view.y = 6;
     applyView();
+  }
+
+  function exportFileName(ext) {
+    const id = (state.model && state.model.order && state.model.order.id) || "product-order";
+    const safe = String(id).replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80);
+    return (safe || "product-order") + "-tree." + ext;
+  }
+
+  function buildExportSvg() {
+    const clone = svg.cloneNode(true);
+    clone.removeAttribute("class");
+    clone.removeAttribute("style");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    const viewport = clone.querySelector("#viewport");
+    if (viewport) viewport.setAttribute("transform", "translate(" + EXPORT_PAD + "," + EXPORT_PAD + ")");
+    const frameW = Math.max(640, state.model.width);
+    const frameH = Math.max(360, state.model.height);
+    const width = Math.ceil(frameW + 16 + EXPORT_PAD * 2);
+    const height = Math.ceil(frameH + 16 + EXPORT_PAD * 2);
+    clone.setAttribute("width", String(width));
+    clone.setAttribute("height", String(height));
+    clone.setAttribute("viewBox", "0 0 " + width + " " + height);
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("width", String(width));
+    bg.setAttribute("height", String(height));
+    bg.setAttribute("fill", "#ffffff");
+    clone.insertBefore(bg, clone.firstChild);
+    return { node: clone, width: width, height: height };
+  }
+
+  function loadSvgImage(svgNode) {
+    const xml = new XMLSerializer().serializeToString(svgNode);
+    const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+    const blobUrl = URL.createObjectURL(blob);
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const failOver = () => {
+        URL.revokeObjectURL(blobUrl);
+        const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+        const fallback = new Image();
+        fallback.onload = () => resolve(fallback);
+        fallback.onerror = () => reject(new Error("Could not rasterize the product order tree."));
+        fallback.src = dataUrl;
+      };
+      img.onload = () => {
+        URL.revokeObjectURL(blobUrl);
+        resolve(img);
+      };
+      img.onerror = failOver;
+      img.src = blobUrl;
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function exportTreeImage(format) {
+    if (!state.model) {
+      setError("Load a product order before exporting an image.");
+      return;
+    }
+    setError("");
+    const jpeg = format === "jpeg";
+    const mime = jpeg ? "image/jpeg" : "image/png";
+    const ext = jpeg ? "jpg" : "png";
+    const btn = document.getElementById("btnExport");
+    const previous = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Exporting…";
+    try {
+      const prepared = buildExportSvg();
+      const image = await loadSvgImage(prepared.node);
+      const maxSide = 8192;
+      const scale = Math.min(2, maxSide / prepared.width, maxSide / prepared.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(prepared.width * scale));
+      canvas.height = Math.max(1, Math.round(prepared.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((out) => {
+          if (out) resolve(out);
+          else reject(new Error("Browser could not encode the " + ext.toUpperCase() + " image."));
+        }, mime, jpeg ? 0.92 : undefined);
+      });
+      downloadBlob(blob, exportFileName(ext));
+    } catch (err) {
+      setError(err.message || String(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = previous;
+    }
+  }
+
+  function closeExportMenu() {
+    const menu = document.getElementById("exportMenu");
+    const btn = document.getElementById("btnExport");
+    if (!menu || !btn) return;
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  }
+
+  function syncPanelLayout() {
+    const workspace = document.querySelector(".workspace") || document.body;
+    workspace.classList.toggle("json-collapsed", state.jsonCollapsed);
+    workspace.classList.toggle("details-collapsed", state.detailsCollapsed);
+    const showJson = document.getElementById("btnShowJson");
+    const showDetails = document.getElementById("btnShowDetails");
+    const maxBtn = document.getElementById("btnMaxView");
+    if (showJson) showJson.hidden = !state.jsonCollapsed;
+    if (showDetails) showDetails.hidden = !state.detailsCollapsed;
+    if (maxBtn) {
+      const bothHidden = state.jsonCollapsed && state.detailsCollapsed;
+      maxBtn.textContent = bothHidden ? "Show panels" : "Max view";
+      maxBtn.title = bothHidden ? "Show JSON and details panels" : "Collapse side panels for a larger tree";
+    }
+    requestAnimationFrame(() => {
+      if (state.model) fitView();
+    });
+  }
+
+  function setPanelCollapsed(side, collapsed) {
+    if (side === "json") state.jsonCollapsed = collapsed;
+    else state.detailsCollapsed = collapsed;
+    syncPanelLayout();
+  }
+
+  function handlePanelAction(action) {
+    if (action === "hide-json") setPanelCollapsed("json", true);
+    else if (action === "show-json") setPanelCollapsed("json", false);
+    else if (action === "hide-details") setPanelCollapsed("details", true);
+    else if (action === "show-details") setPanelCollapsed("details", false);
+    else if (action === "max-view") {
+      const expand = state.jsonCollapsed && state.detailsCollapsed;
+      state.jsonCollapsed = !expand;
+      state.detailsCollapsed = !expand;
+      syncPanelLayout();
+    }
   }
 
   function selectNode(id) {
@@ -1175,6 +1343,34 @@
   document.getElementById("btnZoomOut").addEventListener("click", () => {
     state.view.k = Math.max(0.25, state.view.k / 1.15);
     applyView();
+  });
+  document.getElementById("btnExport").addEventListener("click", (event) => {
+    event.stopPropagation();
+    const menu = document.getElementById("exportMenu");
+    const btn = event.currentTarget;
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("exportMenu").addEventListener("click", (event) => {
+    const format = event.target && event.target.getAttribute("data-format");
+    if (!format) return;
+    closeExportMenu();
+    exportTreeImage(format);
+  });
+  document.addEventListener("click", (event) => {
+    const actionEl = event.target && event.target.closest && event.target.closest("[data-panel-action]");
+    if (actionEl) {
+      event.preventDefault();
+      event.stopPropagation();
+      handlePanelAction(actionEl.getAttribute("data-panel-action"));
+      return;
+    }
+    if (event.target && event.target.closest && event.target.closest(".export-wrap")) return;
+    closeExportMenu();
+  }, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeExportMenu();
   });
   document.getElementById("chkItemRel").addEventListener("change", (event) => {
     state.showItemRel = event.target.checked;
