@@ -24,12 +24,13 @@ The Business Domain Knowledge library uses the same left-hand topic panel as Arc
 The complete text table of all 300 architecture topics is available at
 `content/architecture-topics.md`, with each row linked to its generated HTML page.
 
-The header includes four static tools, each a self-contained HTML/CSS/JavaScript page with no new libraries:
+The header includes five static tools, each a self-contained HTML/CSS/JavaScript page with no new libraries:
 
 - **Blueprint Designer** (`site/blueprint/`) — architecture diagrams with the 1,698-icon library
 - **Whiteboard** (`site/whiteboard/`) — freehand sketches, shapes, arrows, text, and sticky notes
 - **Order Tree** (`site/product-order-tree/`) — TMF product order trees from JSON, with item and product relationships
 - **Mind Map** (`site/mindmap/`) — idea trees with child/sibling nodes, collapse, and auto-layout
+- **Markdown Viewer** (`site/markdown-viewer/`) — split-screen Markdown editor and read-only preview with draggable resizing and collapse/expand views
 
 Whiteboard and Mind Map autosave in the browser and export PNG or JSON. Icon source terms for Blueprint Designer are in `site/blueprint/NOTICES.md`.
 

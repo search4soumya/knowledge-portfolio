@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markdown Viewer — Design Principles</title>
+  <meta name="description" content="Split-screen Markdown editor and live read-only preview with draggable panel resizing and collapse/expand modes. No libraries required.">
+  <link rel="canonical" href="https://search4soumya.github.io/knowledge-portfolio/markdown-viewer/">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tool-shell.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#mdInput">Skip to markdown editor</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../images/portrait.jpg" alt="" width="36" height="36">
+        <span class="brand-name">Design Principles</span>
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="header-link" href="../index.html">Home</a>
+        <a class="header-link" href="../blueprint/">Blueprint Designer</a>
+        <a class="header-link" href="../whiteboard/">Whiteboard</a>
+        <a class="header-link" href="../product-order-tree/">Order Tree</a>
+        <a class="header-link" href="../mindmap/">Mind Map</a>
+        <a class="header-link" href="./" aria-current="page">Markdown Viewer</a>
+        <a class="header-link" href="../about.html">About me</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="tool-shell">
+    <header class="topbar">
+      <div class="app-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Markdown Viewer</span>
+      </div>
+
+      <div class="tools" role="group" aria-label="Layout mode">
+        <button type="button" id="btnModeEditor" data-mode="editor" aria-pressed="false" title="Full editor view (Alt+1)">Editor</button>
+        <button type="button" id="btnModeSplit" data-mode="split" aria-pressed="true" title="Split screen view (Alt+2)">Split</button>
+        <button type="button" id="btnModePreview" data-mode="preview" aria-pressed="false" title="Full preview view (Alt+3)">Preview</button>
+      </div>
+
+      <span class="sep"></span>
+
+      <div class="actions">
+        <button type="button" id="btnSample" title="Load sample Markdown">Load sample</button>
+        <label class="file-btn" title="Import a .md or .txt file">Import .md<input id="fileInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain"></label>
+        <button type="button" id="btnCopyMd" title="Copy raw Markdown">Copy MD</button>
+        <button type="button" id="btnCopyHtml" title="Copy rendered HTML">Copy HTML</button>
+        <button type="button" id="btnDownload" class="primary" title="Download as .md file">Download .md</button>
+        <button type="button" id="btnClear" title="Clear editor">Clear</button>
+      </div>
+
+      <span class="sep"></span>
+
+      <label class="sync-check" title="Synchronize scroll position between editor and preview">
+        <input type="checkbox" id="chkSyncScroll" checked>
+        Sync scroll
+      </label>
+
+      <div class="meta" id="meta">0 words · 0 lines</div>
+    </header>
+
+    <main class="workspace" id="workspace" data-mode="split">
+      <section class="pane editor-pane" id="editorPane" aria-label="Markdown editor">
+        <div class="pane-head">
+          <h2>Markdown</h2>
+          <div class="pane-controls">
+            <button type="button" class="panel-toggle" id="btnExpandEditor" data-panel-action="toggle-editor-full" title="Expand editor to full width">Expand ⤢</button>
+            <button type="button" class="panel-toggle" id="btnHideEditor" data-panel-action="hide-editor" title="Collapse editor panel">Hide ⟨</button>
+          </div>
+        </div>
+        <textarea id="mdInput" class="md-editor" spellcheck="false" placeholder="Type, paste, or drop a .md file here..." aria-label="Markdown source"></textarea>
+      </section>
+
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview panels" aria-valuemin="15" aria-valuemax="85" aria-valuenow="50" tabindex="0" title="Drag to resize · Double-click to reset 50/50">
+        <span class="splitter-grip" aria-hidden="true"></span>
+      </div>
+
+      <section class="pane preview-pane" id="previewPane" aria-label="Markdown preview">
+        <div class="pane-head">
+          <h2>Preview</h2>
+          <div class="pane-controls">
+            <button type="button" class="panel-toggle" id="btnExpandPreview" data-panel-action="toggle-preview-full" title="Expand preview to full width">Expand ⤢</button>
+            <button type="button" class="panel-toggle" id="btnHidePreview" data-panel-action="hide-preview" title="Collapse preview panel">⟩ Hide</button>
+          </div>
+        </div>
+        <div class="md-preview-scroll" id="previewScroll" tabindex="0">
+          <article class="md-preview" id="mdPreview" aria-live="polite"></article>
+        </div>
+      </section>
+
+      <button type="button" class="panel-rail left" id="btnShowEditor" data-panel-action="show-split" hidden title="Show Markdown editor">Editor</button>
+      <button type="button" class="panel-rail right" id="btnShowPreview" data-panel-action="show-split" hidden title="Show Markdown preview">Preview</button>
+    </main>
+
+    <div class="statusbar" id="statusbar">Drag divider to resize · Double-click divider for 50/50 · Alt+1 Editor · Alt+2 Split · Alt+3 Preview · Autosaved in browser</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
